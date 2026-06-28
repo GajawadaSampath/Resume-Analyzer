@@ -2,11 +2,14 @@ stages:
   - lint
   - type_check
   - security
+  - secret_scan
+  - changelog
   - test
 
 variables:
   PIP_CACHE_DIR: "$CI_PROJECT_DIR/.pip-cache"
   PYTHON_VERSION: "3.10"
+  GIT_DEPTH: 0
 
 cache:
   paths:
@@ -45,6 +48,29 @@ dependency-audit:
   script:
     - pip-audit
   allow_failure: true
+
+gitleaks-secret-scan:
+  stage: secret_scan
+  script:
+    - apt-get update -qq && apt-get install -y -qq git
+    - git clone https://github.com/gitleaks/gitleaks.git /tmp/gitleaks
+    - cd /tmp/gitleaks && make build && cp gitleaks $CI_PROJECT_DIR/gitleaks
+    - cd $CI_PROJECT_DIR
+    - ./gitleaks detect --source . --verbose --no-git
+  allow_failure: false
+  artifacts:
+    reports:
+      secret_detection: gl-secret-detection-report.json
+    when: always
+
+changelog-automation:
+  stage: changelog
+  script:
+    - pip install git-cliff
+    - git cliff --output CHANGELOG.md
+  only:
+    - tags
+  allow_failure: false
 
 pytest-test:
   stage: test
