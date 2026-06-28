@@ -1,0 +1,103 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "resume-analyzer"
+version = "1.0.0"
+description = "Offline AI-powered Resume Analyzer that parses resumes, compares with job descriptions, and provides match scores and suggestions."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+keywords = ["resume", "analyzer", "ats", "job-matching", "offline-ai"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Topic :: Text Processing",
+]
+
+dependencies = [
+    "streamlit>=1.28",
+    "pdfplumber>=0.10",
+    "python-docx>=1.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4",
+    "pytest-cov>=4.1",
+    "ruff>=0.1",
+    "mypy>=1.6",
+    "bandit>=1.7",
+    "flake8>=6.1",
+    "pylint>=3.0",
+    "semgrep>=1.42",
+    "vulture>=2.7",
+    "pre-commit>=3.5",
+    "pip-audit>=2.7",
+]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+indent-width = 4
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP", "B", "SIM", "ARG", "PL"]
+ignore = ["E501"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+line-ending = "auto"
+
+[tool.mypy]
+strict = false
+python_version = "3.10"
+ignore_missing_imports = true
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = false
+
+[tool.pytest.ini_options]
+minversion = "7.4"
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+addopts = "-v --cov --cov-report=term-missing --cov-report=xml --cov-fail-under=80"
+
+[tool.coverage.run]
+source = ["matcher", "output"]
+omit = ["tests/*", "venv/*", ".venv/*"]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "if __name__ == .__main__.:",
+    "raise NotImplementedError",
+]
+
+[tool.bandit]
+targets = ["."]
+exclude = ["tests", "venv", ".venv"]
+skips = []
+
+[tool.flake8]
+max-line-length = 100
+extend-ignore = ["E501"]
+exclude = ["venv", ".venv", "tests"]
+
+[tool.pylint]
+max-line-length = 100
+ignore = ["venv", ".venv", "tests"]
+disable = ["C0114", "C0115", "C0116", "R0903", "R0913", "R0914"]
+
+[tool.vulture]
+paths = ["."]
+exclude = ["venv", ".venv", "tests"]
+
+[tool.semgrep]
+configs = ["p/python"]
