@@ -90,8 +90,8 @@ uploaded_file = st.file_uploader(
 
 job_desc = st.text_area(
     "📝 Enter Job Description",
-    "python sql api fastapi backend developer",
-    height=150
+    height=150,
+    placeholder="Paste job description here..."
 )
 
 # --- NEW FEATURE START: Main Analysis Container ---
