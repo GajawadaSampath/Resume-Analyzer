@@ -81,34 +81,37 @@ def calculate_match_score(resume_text, job_desc):
     return round(score, 2), sorted(list(matched_in_job))
 
 def find_missing_skills(resume_text, job_desc):
-    job_words = set(preprocess_text(job_desc).split())
-    job_skills = set()
-    
-    for jw in job_words:
-        for category, skills in SKILLS_DICTIONARY.items():
-            for skill in skills:
-                skill_clean = re.sub(r"\s+", "", skill)
-                jw_clean = re.sub(r"\s+", "", jw)
-                if jw_clean == skill_clean or skill_clean == jw_clean.replace("-", "").replace("_", ""):
-                    job_skills.add(skill_clean)
-                    break
-    
+    resume_text = preprocess_text(resume_text)
+    job_desc = preprocess_text(job_desc)
+
+    # extract resume skills
     resume_skills = extract_skills(resume_text)
     resume_all = set()
+
     for skills in resume_skills.values():
         resume_all.update(skills)
-    
+
+    # extract job skills using dictionary
+    job_skills = set()
+
+    for category, skills in SKILLS_DICTIONARY.items():
+        for skill in skills:
+            skill_clean = re.sub(r"\s+", "", skill.lower())
+
+            if skill_clean in job_desc.replace(" ", ""):
+                job_skills.add(skill_clean)
+
+    # missing = job skills not in resume
     missing = job_skills - resume_all
+
+    # group by category
     missing_by_category = {}
+
     for ms in missing:
         for category, skills in SKILLS_DICTIONARY.items():
             for skill in skills:
-                skill_clean = re.sub(r"\s+", "", skill)
+                skill_clean = re.sub(r"\s+", "", skill.lower())
                 if skill_clean == ms:
-                    if category not in missing_by_category:
-                        missing_by_category[category] = []
-                    if skill_clean not in missing_by_category[category]:
-                        missing_by_category[category].append(skill_clean)
-                    break
-    
+                    missing_by_category.setdefault(category, []).append(skill_clean)
+
     return missing, missing_by_category

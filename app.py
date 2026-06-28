@@ -1,7 +1,7 @@
 import streamlit as st
 import os
 
-from parser import parse_pdf, extract_text_from_pdf
+from parser import parse_pdf
 from matcher import match_skills, extract_skills, find_missing_skills
 from output import format_output, generate_suggestions, calculate_ats_score
 
